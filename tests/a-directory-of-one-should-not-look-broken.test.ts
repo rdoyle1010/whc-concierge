@@ -27,6 +27,31 @@ test('a practice with no logo still has a mark', () => {
   assert.match(page, /\|\| 'C'/, 'and it must survive a nameless practice without rendering nothing')
 })
 
+test('a logo that 404s falls back too, not only one that was never uploaded', () => {
+  // The test above passed for the entire time this was broken, which is the
+  // point of writing this one.
+  //
+  // It checks that a fallback mark exists. It does, and it could not run. The
+  // card chose between the logo and the monogram on whether logo_url was
+  // empty, so a URL that was set and pointed at a file no longer in the bucket
+  // went straight to the browser's broken-image icon. Spa Well, a listing in a
+  // public directory, had its own name sat next to one.
+  //
+  // An uploaded file can vanish for reasons no review catches: a sweep that
+  // reads the wrong table, a renamed bucket, a restore that misses a folder.
+  // The row in the database still looks perfectly healthy. So the fallback has
+  // to hang off the load failing, not off the field being blank.
+  assert.match(page, /<LogoMark/, 'the card must render the logo through the component that can fail safely')
+  assert.doesNotMatch(page, /<img[^>]*src=\{profile\.logo_url\}/,
+    'a bare <img> on a third-party logo url shows a broken icon the moment that file goes missing')
+
+  const mark = read('src/components/LogoMark.tsx')
+  assert.match(mark, /onError=\{\(\) => setFailed\(true\)\}/,
+    'without onError nothing ever notices the load failed')
+  assert.match(mark, /if \(!src \|\| failed\)/,
+    'the fallback must cover both no logo and a logo that did not load')
+})
+
 test('the wide card earns the room it takes', () => {
   // Given the whole width, it should say more rather than stretch the same
   // three lines across it.

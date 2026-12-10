@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Search, Star, MapPin, Briefcase, ArrowRight } from 'lucide-react'
 import { CONSULTANCY_SPECIALISMS, ENGAGEMENT_TYPES, WORKS_WITH } from '@/lib/consultancy'
+import LogoMark from '@/components/LogoMark'
 
 // The public directory. Unlike Residency, which is anonymous by design, this
 // is a showcase: the practice name, the projects and the outcomes are the
@@ -35,9 +36,11 @@ function ConsultantCard({ profile, wide }: { profile: any; wide?: boolean }) {
   const projects: any[] = profile.projects || []
   const engagements: string[] = profile.engagement_types || []
 
-  const mark = profile.logo_url
-    ? <img src={profile.logo_url} alt="" loading="lazy" className="h-full w-full object-contain" />
-    : <span className="font-serif text-[20px] text-ink">{monogram(profile.practice_name)}</span>
+  // The monogram is the fallback for a logo that fails to load, not only for
+  // one that was never uploaded. Spa Well's listing pointed at a file that is
+  // no longer in the bucket, and a paying entry in a public directory showed
+  // the browser's broken-image icon beside its own name.
+  const mark = <LogoMark src={profile.logo_url} monogram={monogram(profile.practice_name)} />
 
   const meta = (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-muted">
